@@ -32,9 +32,13 @@ mvn clean test            # from a clean state
 mvn -q compile exec:java  # run the algorithm benchmark (AlgorithmBenchmark)
 ```
 
-The benchmark contrasts search algorithms (linear vs binary) on growing input sizes,
-so O(log n) vs O(n) becomes visible. It calls each algorithm as a black box, so run it
-once binary search is implemented (before that it prints `not impl.` for binary).
+The benchmark contrasts search algorithms (linear vs your binary vs `Arrays.binarySearch`)
+on growing input sizes, so O(log n) vs O(n) becomes visible. It calls each algorithm as a
+black box, so run it once binary search is implemented (before that it prints `not impl.`).
+
+To compare another implementation, add one line in `algorithms()` inside
+`AlgorithmBenchmark` — any method with signature `int f(int[], int)` plugs in as a
+method reference (e.g. `BinarySearchV2::search`, `BinarySearch::searchRecursive`).
 
 ## What I learned here
 
