@@ -1,14 +1,15 @@
 package dev.bkiliszek.dsa.algorithms;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.stream.IntStream;
+
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 /**
  * Specification of binary search as tests (red until {@link BinarySearch#search}

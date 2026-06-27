@@ -29,6 +29,20 @@ public final class BinarySearch {
      * @return the index of the element equal to {@code target}, or {@code -1} if absent
      */
     public static int search(int[] sortedAsc, int target) {
-        throw new UnsupportedOperationException("TODO: implement binary search");
+        int low = 0;
+        int high = sortedAsc.length - 1;
+
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            int guess = sortedAsc[mid];
+            if (guess == target) {
+                return mid;
+            } else if (guess > target) {
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return -1;
     }
 }
