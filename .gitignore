@@ -1,0 +1,29 @@
+# ─── Maven ───────────────────────────────────────────────
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# ─── IntelliJ IDEA ───────────────────────────────────────
+# Project settings dir. Some files can be shared, but here we keep the
+# simple variant: ignore the whole .idea.
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# ─── OS / editors ────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# ─── Logs / misc ─────────────────────────────────────────
+*.log
