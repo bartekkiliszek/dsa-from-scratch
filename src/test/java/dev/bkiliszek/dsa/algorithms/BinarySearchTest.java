@@ -6,14 +6,43 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Specification of binary search as tests (red until {@link BinarySearch#search}
- * is implemented). Contract: returns the element's index, or -1 if absent.
+ * is implemented). Contract: returns the index of an element equal to {@code target},
+ * or {@code -1} if absent.
+ *
+ * <p>A test checks the <b>promise</b> of the contract, not how a given implementation
+ * happens to behave. That principle drives two non-obvious choices below:
+ * <ul>
+ *   <li><b>Duplicates</b> are asserted <i>weakly</i> ({@code a[result] == target}), because
+ *       the contract promises <i>an</i> index, not <i>which</i> one. Asserting a specific
+ *       index would test this implementation's accident, not the contract.</li>
+ *   <li>A class-level {@link Timeout} turns the "value in a gap" case into an
+ *       <b>infinite-loop detector</b>: a {@code lo = mid} bug (instead of {@code lo = mid + 1})
+ *       hangs forever, so without a timeout the build would stall instead of failing red.</li>
+ * </ul>
+ *
+ * <p><b>Deliberately NOT asserted</b> (these are observations/demos, not contract — keep them
+ * out of the assertion suite):
+ * <ul>
+ *   <li><b>Unsorted input</b> — the contract says the result is <i>undefined</i>. A test that
+ *       asserts anything here would break on every legal implementation change. Explore it in a
+ *       throwaway {@code main}/print, not here.</li>
+ *   <li><b>null array</b> — unspecified by the contract (it only says "may be empty"). Don't
+ *       silently assert; if you decide to extend the contract (e.g. throws NPE), add an explicit
+ *       {@code assertThrows} test then.</li>
+ *   <li><b>mid overflow</b> — known footgun ({@code (lo + hi) / 2} vs {@code lo + (hi - lo) / 2}),
+ *       but unreachable in a unit test (needs ~2 billion elements). Write the safe form, don't test it.</li>
+ *   <li><b>Performance (O(log n))</b> — step counts and linear-vs-binary comparisons are
+ *       measurements, not assertions. They belong in a separate demo, not the contract suite.</li>
+ * </ul>
  */
 @DisplayName("BinarySearch")
+@Timeout(5) // seconds — guards against infinite loops (off-by-one in the loop bounds)
 class BinarySearchTest {
 
     @Nested
@@ -52,32 +81,42 @@ class BinarySearchTest {
     @DisplayName("element position within the array")
     class Position {
 
-        private final int[] a = {1, 3, 5, 7, 9, 11, 13}; // indices 0..6
+        private final int[] oddLength = {1, 3, 5, 7, 9, 11, 13};   // length 7
+        private final int[] evenLength = {2, 4, 6, 8, 10, 12};     // length 6
 
         @Test
         @DisplayName("element at the start -> index 0")
         void atStart() {
-            assertThat(BinarySearch.search(a, 1)).isEqualTo(0);
+            assertThat(BinarySearch.search(oddLength, 1)).isEqualTo(0);
         }
 
         @Test
         @DisplayName("element at the end -> last index")
         void atEnd() {
-            assertThat(BinarySearch.search(a, 13)).isEqualTo(a.length - 1);
+            assertThat(BinarySearch.search(oddLength, 13)).isEqualTo(oddLength.length - 1);
         }
 
         @Test
         @DisplayName("element in the middle -> correct index")
         void inTheMiddle() {
-            assertThat(BinarySearch.search(a, 7)).isEqualTo(3);
+            assertThat(BinarySearch.search(oddLength, 7)).isEqualTo(3);
         }
 
-        @ParameterizedTest(name = "element {0} found at the correct index")
+        @ParameterizedTest(name = "element {0} found at the correct index (odd-length array)")
         @ValueSource(ints = {1, 3, 5, 7, 9, 11, 13})
-        void everyElementFound(int target) {
-            int idx = BinarySearch.search(a, target);
+        void everyElementFoundOddLength(int target) {
+            int idx = BinarySearch.search(oddLength, target);
             assertThat(idx).isNotNegative();
-            assertThat(a[idx]).isEqualTo(target);
+            assertThat(oddLength[idx]).isEqualTo(target);
+        }
+
+        @Test
+        @DisplayName("even-length array -> mid rounding handled (every element found at its index)")
+        void evenLengthArray() {
+            for (int i = 0; i < evenLength.length; i++) {
+                assertThat(BinarySearch.search(evenLength, evenLength[i])).isEqualTo(i);
+            }
+            assertThat(BinarySearch.search(evenLength, 7)).isEqualTo(-1); // odd value, absent
         }
     }
 
@@ -100,9 +139,38 @@ class BinarySearchTest {
         }
 
         @Test
-        @DisplayName("value in a gap between elements -> -1")
+        @DisplayName("value in a gap between elements -> -1 (also an infinite-loop detector via @Timeout)")
         void inAGap() {
             assertThat(BinarySearch.search(a, 8)).isEqualTo(-1);
+        }
+    }
+
+    @Nested
+    @DisplayName("duplicates — contract only promises *an* index, not which one")
+    class Duplicates {
+
+        // WEAK assertion on purpose: the returned index must point at the target,
+        // but we do NOT assert *which* of the equal elements is returned.
+        // Asserting a specific index would test this implementation, not the contract.
+        // (If you later want "first occurrence", that's a different algorithm — lower bound —
+        //  and only then may you assert a specific index.)
+
+        @Test
+        @DisplayName("repeated target -> returned index points at the target")
+        void repeatedTarget() {
+            int[] a = {1, 2, 2, 2, 3};
+            int idx = BinarySearch.search(a, 2);
+            assertThat(idx).isNotNegative();
+            assertThat(a[idx]).isEqualTo(2);
+        }
+
+        @Test
+        @DisplayName("all elements equal -> some valid index pointing at the target")
+        void allEqual() {
+            int[] a = {7, 7, 7, 7};
+            int idx = BinarySearch.search(a, 7);
+            assertThat(idx).isNotNegative();
+            assertThat(a[idx]).isEqualTo(7);
         }
     }
 

@@ -20,6 +20,7 @@
         <assertj.version>3.25.3</assertj.version>
         <surefire.version>3.2.5</surefire.version>
         <compiler.version>3.13.0</compiler.version>
+        <exec.version>3.2.0</exec.version>
     </properties>
 
     <dependencies>
@@ -54,6 +55,16 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${surefire.version}</version>
+            </plugin>
+
+            <!-- `mvn compile exec:java` runs the benchmark (override with -Dexec.mainClass=...) -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec.version}</version>
+                <configuration>
+                    <mainClass>dev.bkiliszek.dsa.bench.AlgorithmBenchmark</mainClass>
+                </configuration>
             </plugin>
         </plugins>
     </build>
